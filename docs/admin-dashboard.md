@@ -60,7 +60,7 @@ Every query is bounded: a fixed limit per list (`DashboardData::LIMIT`, 5; `WIDE
 | `MediaWidget` | `media` (count, total size, latest uploads) |
 | `QuickCreateMenu` | `create`, `create_flat` (dropdown grouped by kind, or a flat list when `create_flat` is true) |
 
-Sizes and dates are formatted by `lib/format.ts` (`formatSize`, `formatDateTime` with the interface locale from `useTranslation()`).
+Sizes and dates are formatted by `lib/format.ts` (`formatSize`, `formatDateTime` with the interface locale from `useTranslation()`). Dates are shown in the [site time zone](content-model.md#time-zone-of-the-site) (the shared prop `site.timezone`), not in the browser's zone.
 
 ### Configured Create menu
 

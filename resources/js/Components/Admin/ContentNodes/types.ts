@@ -83,9 +83,9 @@ export type NodeMeta = {
     uuid?: string;
     slug: string;
     is_active: boolean;
-    /** `YYYY-MM-DDTHH:mm`, UTC, no zone. */
+    /** `YYYY-MM-DDTHH:mm` in the site time zone, no offset. */
     published_at: string;
-    /** `YYYY-MM-DDTHH:mm`, UTC; `null` or absent when the node has no end date. */
+    /** `YYYY-MM-DDTHH:mm` in the site time zone; `null` or absent when the node has no end date. */
     unpublished_at?: string | null;
     /** `YYYY-MM-DDTHH:mm`; `null` for a node that is not saved yet. */
     updated_at: string | null;

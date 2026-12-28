@@ -37,4 +37,13 @@ class SiteNameSharedPropTest extends TestCase
         $this->get('/login')
             ->assertInertia(fn (Assert $page) => $page->where('site.name', 'My site'));
     }
+
+    public function test_the_site_time_zone_is_shared_with_admin_pages(): void
+    {
+        config(['ecms.timezone' => 'Europe/Kyiv']);
+
+        $this->actingAs(User::factory()->create())
+            ->get('/admin/dashboard')
+            ->assertInertia(fn (Assert $page) => $page->where('site.timezone', 'Europe/Kyiv'));
+    }
 }

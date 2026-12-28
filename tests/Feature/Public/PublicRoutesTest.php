@@ -613,4 +613,16 @@ class PublicRoutesTest extends TestCase
 
         $this->assertSame(['current:true', 'archive:true', 'current:false'], $seen);
     }
+
+    public function test_the_archive_boundary_is_the_day_of_the_site_zone(): void
+    {
+        config(['ecms.timezone' => 'Europe/Kyiv']);
+        $this->travelTo('2026-12-28 23:00:00');
+        $type = $this->eventsType();
+        $this->event($type, 'Yesterday show', '2026-12-28 18:00:00');
+        $this->event($type, 'Today show', '2026-12-29 00:00:00');
+
+        $this->get('/events')->assertOk()->assertSee('Today show')->assertDontSee('Yesterday show');
+        $this->get('/events?period=archive')->assertOk()->assertSee('Yesterday show')->assertDontSee('Today show');
+    }
 }

@@ -126,6 +126,18 @@ return function (ThemeHooks $hooks): void {
 
 The example is checked by `tests/Feature/Theme/FieldRendererTest.php` (`test_the_documented_youtube_example_works`).
 
+## Dates and the time zone
+
+Service dates of a node (`$node->published_at`, `$node->created_at`, ...) are moments stored in UTC. A theme shows them in the [time zone of the site](content-model.md#time-zone-of-the-site) with `site_time()`:
+
+```blade
+<time datetime="{{ site_time($node->published_at)->toIso8601String() }}">{{ site_time($node->published_at)->format('d.m.Y') }}</time>
+{{ site_time($node->unpublished_at)?->format('d.m.Y H:i') }} {{-- null stays null --}}
+&copy; {{ site_time(now())->year }}
+```
+
+Values of `date` and `datetime` fields are calendar values: print them as they are, **without** `site_time()`, which would move an event typed as 18:30. For a machine-readable attribute use `Webtack\Ecms\Support\SiteTime::wall($value)`, which keeps the time and sets the site offset (the `default` theme's `field-datetime` does so).
+
 ## Pages, list, and details
 
 The `default` templates compose a page from the title and the fields: `<h1>{{ $values['title'] ?? $node->slug }}</h1>` and `@fields($values)` (all fields from the variable `$fields`, that is, the type's `page_fields`). This is how `pages/page` (a page) and `content/details` (a node) work.

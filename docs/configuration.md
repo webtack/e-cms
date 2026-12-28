@@ -22,6 +22,7 @@ Feature switches and lists read at boot ([package-bootstrap.md](package-bootstra
 |-----|-------------|---------|---------|
 | `ecms.public_site` | `ECMS_PUBLIC_SITE` | `true` | Registers the public routes (`/`, `/search`, `/sitemap`, `/sitemap.xml`, `/{path}`), the language prefix of public addresses and the theme 404 page. Turn it off for a host that uses only the admin panel. |
 | `ecms.auth_routes` | `ECMS_AUTH_ROUTES` | `true` | Registers `/login`, `/logout` and the verification notice and the redirects to `/login` and `/admin/dashboard`. Turn it off when the host has its own authentication ([integration.md](integration.md#login)). |
+| `ecms.timezone` | `APP_TIMEZONE` | `null` (the value of `app.timezone`) | The time zone of the site, for example `Europe/Kyiv`: service dates are shown and entered in it, and "today" of the public archive is its calendar day. The stored values stay in `app.timezone` ([content-model.md](content-model.md#time-zone-of-the-site)). |
 | `ecms.locales` | — | `en` => `English`, `uk` => `Українська` | The admin interface languages, code => the language's own name. A code needs a `lang/{code}.json` file in the host or in the package ([integration.md](integration.md#translations)). The host may extend or replace the list. |
 
 ## `content.php`
@@ -147,6 +148,7 @@ Rate limits for the endpoints that cost real resources. A `*_per_minute` value i
 | `APP_THEME` | `theme.active` | `default` |
 | `ECMS_PUBLIC_SITE` | `ecms.public_site` | `true` |
 | `ECMS_AUTH_ROUTES` | `ecms.auth_routes` | `true` |
+| `APP_TIMEZONE` | `ecms.timezone` | unset |
 | `CONTENT_VIEWS_ENABLED` | `content.views.enabled` | `true` |
 | `CONTENT_VIEWS_TTL` | `content.views.ttl` | `0` |
 | `CONTENT_VIEWS_COUNT_AUTHENTICATED` | `content.views.count_authenticated` | `true` |

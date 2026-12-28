@@ -22,6 +22,7 @@ use Webtack\Ecms\Models\File;
 use Webtack\Ecms\Models\Menu;
 use Webtack\Ecms\Models\MenuItem;
 use Webtack\Ecms\Models\MenuItemTranslation;
+use Webtack\Ecms\Support\SiteTime;
 
 /**
  * Admin pages of the items of a menu (`/admin/menus/{menu}/items/**`): the tree table, create, edit, delete and
@@ -111,9 +112,9 @@ class MenuItemController extends Controller
                 'css_class' => $item->css_class,
                 'image' => $item->image,
                 'is_active' => $item->is_active,
-                // `datetime-local` inputs take `YYYY-MM-DDTHH:MM`; the stored values are UTC.
-                'published_at' => $item->published_at?->utc()->format('Y-m-d\TH:i'),
-                'unpublished_at' => $item->unpublished_at?->utc()->format('Y-m-d\TH:i'),
+                // `datetime-local` inputs take `YYYY-MM-DDTHH:MM`, here in the site time zone.
+                'published_at' => SiteTime::toSite($item->published_at)?->format('Y-m-d\TH:i'),
+                'unpublished_at' => SiteTime::toSite($item->unpublished_at)?->format('Y-m-d\TH:i'),
                 'title' => $base?->title ?? '',
                 'description' => $base?->description ?? '',
             ],

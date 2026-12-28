@@ -14,6 +14,7 @@ use Webtack\Ecms\Content\PublicPaths;
 use Webtack\Ecms\Content\ViewCounter;
 use Webtack\Ecms\Models\ContentNode;
 use Webtack\Ecms\Models\ContentType;
+use Webtack\Ecms\Support\SiteTime;
 use Webtack\Ecms\Theme\DisplayFields;
 use Webtack\Ecms\Theme\FieldRenderer;
 use Webtack\Ecms\Theme\PublicData;
@@ -100,7 +101,7 @@ class PublicNodeController extends PublicController
      * The list of the visible records of a type, sorted and paged by its public display settings.
      *
      * A type with an archive ({@see PublicDisplaySettings}) is split by its archive date against the
-     * start of the current UTC day: `/{slug}` lists the not-past records in the main sort and `/{slug}?period=archive`
+     * start of the current day of the site time zone: `/{slug}` lists the not-past records in the main sort and `/{slug}?period=archive`
      * the past ones in the archive sort (any other `period` value is the main list). A type without an archive
      * ignores `period`. The template gets `period` (`current` / `archive`) and `hasArchive` to render a switch.
      *
@@ -127,7 +128,7 @@ class PublicNodeController extends PublicController
             period: $archive === null ? null : [
                 'field' => $archive['field'],
                 'part' => $inArchive ? 'past' : 'current',
-                'since' => now()->startOfDay(),
+                'since' => SiteTime::today(),
             ],
         ));
 

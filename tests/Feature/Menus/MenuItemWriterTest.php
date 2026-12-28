@@ -259,4 +259,17 @@ class MenuItemWriterTest extends TestCase
 
         $this->assertSame('Old', $item->translations()->value('title'));
     }
+
+    public function test_a_date_without_an_offset_is_site_time_and_one_with_an_offset_keeps_its_moment(): void
+    {
+        config(['ecms.timezone' => 'Europe/Kyiv']);
+
+        $item = $this->writer()->create($this->menu, [
+            'published_at' => '2026-12-29 09:00', 'unpublished_at' => '2026-12-29T09:00+00:00',
+            'translations' => ['default' => ['title' => 'X']],
+        ]);
+
+        $this->assertSame('2026-12-29 07:00', $item->fresh()->published_at->format('Y-m-d H:i'));
+        $this->assertSame('2026-12-29 09:00', $item->fresh()->unpublished_at->format('Y-m-d H:i'));
+    }
 }

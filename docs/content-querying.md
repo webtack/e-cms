@@ -53,7 +53,7 @@ ContentNode::query()->visible()->count();                                       
 
 ## Period selection
 
-The parameter `period` keeps the **not-past** (`part = current`) or the **past** (`part = past`) nodes by one date, relative to the boundary moment `since` given by the caller (the public list passes the start of the current UTC day, see [public-site.md](public-site.md)). It is one condition for the page and the counter and combines through AND with filters, search, [visibility](#node-visibility), and [sorting](#sorting). It is not a generic filter: it fixes the meaning of an empty value and of a multiple field, and it supports the service dates, which filters do not. The two parts are exact complements: every node of the type is in exactly one of them.
+The parameter `period` keeps the **not-past** (`part = current`) or the **past** (`part = past`) nodes by one date, relative to the boundary moment `since` given by the caller (the public list passes the start of the current day of the site time zone, see [public-site.md](public-site.md#archive-period-of-a-list)). For `created_at` and `unpublished_at` the boundary is a moment and is converted to `app.timezone`; for a `date` or `datetime` field it is compared by its calendar day and clock reading. It is one condition for the page and the counter and combines through AND with filters, search, [visibility](#node-visibility), and [sorting](#sorting). It is not a generic filter: it fixes the meaning of an empty value and of a multiple field, and it supports the service dates, which filters do not. The two parts are exact complements: every node of the type is in exactly one of them.
 
 | Date (`period.field`) | Not past (`current`) | Past (`past`) |
 | --- | --- | --- |

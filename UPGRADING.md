@@ -36,6 +36,15 @@ Before the package existed the CMS lived in the application itself (`App\…`, i
 
 ## Per version
 
+### 0.1.1: the time zone of the site
+
+Nothing to do when `APP_TIMEZONE` stays unset. To show and enter dates in a local time zone:
+
+1. Set `APP_TIMEZONE` (for example `Europe/Kyiv`) in `.env`, leave `app.timezone` as UTC, rebuild the config cache and publish the assets (`php artisan vendor:publish --tag=ecms-assets --force`).
+2. Check the existing data. Nothing is converted automatically. If the rows already hold **local** time (for example after an import), they will be shown shifted forward by the offset: convert them to UTC yourself, leave them as they are, or leave `APP_TIMEZONE` unset.
+3. In your own theme print service dates with `site_time()` ([theme-templates.md](docs/theme-templates.md#dates-and-the-time-zone)); do not use it on `date` and `datetime` field values. If you keep a copy of the `default` theme, refresh it.
+4. Code that passes date strings without an offset to `MenuItemWriter` now means site time.
+
 ### 0.1.0
 
 First release. Nothing to upgrade from; see the section above if the application ran the CMS as its own code.

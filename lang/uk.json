@@ -384,7 +384,7 @@
     "No parent item": "Без батька",
     "Show from": "Показувати з",
     "Show until": "Показувати до",
-    "Both dates are optional. Times are in UTC.": "Обидві дати необов'язкові. Час у UTC.",
+    "Both dates are optional. Time zone: :zone.": "Обидві дати необов'язкові. Часовий пояс: :zone.",
     "A path starting with /, #anchor, ?query, or an http, https, mailto or tel address. Leave empty for a heading without a link.": "Шлях, що починається з /, #якір, ?запит або адреса http, https, mailto чи tel. Залиште порожнім для заголовка без посилання.",
     "Class names separated by spaces: Latin letters, digits, hyphens and underscores.": "Імена класів через пробіл: латинські літери, цифри, дефіси й підкреслення.",
     "Items with the same parent are ordered by weight, the lowest first.": "Пункти одного батька впорядковані за вагою, найменша першою.",

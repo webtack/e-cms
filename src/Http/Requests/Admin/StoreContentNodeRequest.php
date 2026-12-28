@@ -4,12 +4,12 @@ namespace Webtack\Ecms\Http\Requests\Admin;
 
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use Webtack\Ecms\Models\ContentNode;
 use Webtack\Ecms\Models\ContentType;
 use Webtack\Ecms\Rules\AvailablePublicPath;
+use Webtack\Ecms\Support\SiteTime;
 
 /**
  * Validates the create form of a content node: the optional `slug`, that `values` is an array and the
@@ -18,7 +18,7 @@ use Webtack\Ecms\Rules\AvailablePublicPath;
  * The values themselves are not checked here: `ContentValueWriter::validate()` builds their rules from the
  * type's fields and is the single source of them. They live under their own `values` key because a field
  * key may equal `slug`. An empty slug arrives as `null` (the middleware trims empty strings) and the node
- * creator then generates one from the title. `is_active`, `published_at` (`Y-m-d\TH:i`, UTC, empty means now) and
+ * creator then generates one from the title. `is_active`, `published_at` (`Y-m-d\TH:i`, site time zone, empty means now) and
  * the optional `unpublished_at` (same format, must be later than the publish date) are the service attributes; the author is never taken from the request (`user_id` is not a rule, so it never reaches
  * `validated()`). `UpdateContentNodeRequest` reuses {@see self::slugRules()} and {@see self::PUBLISHED_AT_FORMAT}.
  *
@@ -28,7 +28,7 @@ use Webtack\Ecms\Rules\AvailablePublicPath;
  */
 class StoreContentNodeRequest extends FormRequest
 {
-    /** Format of `published_at` in forms: minute precision, no time zone (UTC like the datetime fields). */
+    /** Format of `published_at` in forms: minute precision, no offset (read in the site time zone, {@see SiteTime}). */
     public const PUBLISHED_AT_FORMAT = 'Y-m-d\TH:i';
 
     public function authorize(): bool
@@ -77,8 +77,8 @@ class StoreContentNodeRequest extends FormRequest
 
         $start = empty($data['published_at'])
             ? now()->startOfMinute()
-            : Carbon::createFromFormat(self::PUBLISHED_AT_FORMAT, $data['published_at'], 'UTC')->startOfMinute();
-        $end = Carbon::createFromFormat(self::PUBLISHED_AT_FORMAT, $data['unpublished_at'], 'UTC')->startOfMinute();
+            : SiteTime::fromInput($data['published_at'])->startOfMinute();
+        $end = SiteTime::fromInput($data['unpublished_at'])->startOfMinute();
 
         if (! $end->greaterThan($start)) {
             $validator->errors()->add('unpublished_at', __('The unpublish date must be later than the publish date.'));

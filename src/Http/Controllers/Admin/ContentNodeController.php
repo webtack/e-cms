@@ -49,6 +49,7 @@ use Webtack\Ecms\Models\File;
 use Webtack\Ecms\Models\UserFavoriteType;
 use Webtack\Ecms\Reference\ReferenceLabels;
 use Webtack\Ecms\Reference\ReferenceUsage;
+use Webtack\Ecms\Support\SiteTime;
 use Webtack\Ecms\Support\Table\TablePage;
 use Webtack\Ecms\Support\Table\TableRequest;
 
@@ -234,7 +235,7 @@ class ContentNodeController extends Controller
             'node' => [
                 'slug' => '',
                 'is_active' => true,
-                'published_at' => now()->format(StoreContentNodeRequest::PUBLISHED_AT_FORMAT),
+                'published_at' => SiteTime::now()->format(StoreContentNodeRequest::PUBLISHED_AT_FORMAT),
                 'unpublished_at' => null,
                 'updated_at' => null,
                 'author' => ['name' => $request->user()->name, 'avatar' => $request->user()->avatarUrl()],
@@ -315,9 +316,9 @@ class ContentNodeController extends Controller
                 'uuid' => $node->uuid,
                 'slug' => $node->slug,
                 'is_active' => $node->is_active,
-                'published_at' => $node->published_at->format(StoreContentNodeRequest::PUBLISHED_AT_FORMAT),
-                'unpublished_at' => $node->unpublished_at?->format(StoreContentNodeRequest::PUBLISHED_AT_FORMAT),
-                'updated_at' => $node->updated_at?->format(StoreContentNodeRequest::PUBLISHED_AT_FORMAT),
+                'published_at' => SiteTime::toSite($node->published_at)->format(StoreContentNodeRequest::PUBLISHED_AT_FORMAT),
+                'unpublished_at' => SiteTime::toSite($node->unpublished_at)?->format(StoreContentNodeRequest::PUBLISHED_AT_FORMAT),
+                'updated_at' => SiteTime::toSite($node->updated_at)?->format(StoreContentNodeRequest::PUBLISHED_AT_FORMAT),
                 'author' => $this->authorProps($node),
             ],
             'fields' => $fields,
@@ -746,10 +747,10 @@ class ContentNodeController extends Controller
         return $field['is_multiple'] ? array_map($one, $value ?? []) : ($value === null ? null : $one($value));
     }
 
-    /** Parses the `published_at` of a form (UTC, no conversion); `null` for an empty value. */
+    /** Parses a publication window date of a form (site time) into `app.timezone`; `null` for an empty value. */
     private function publishedAt(?string $value): ?CarbonImmutable
     {
-        return $value === null ? null : CarbonImmutable::createFromFormat(StoreContentNodeRequest::PUBLISHED_AT_FORMAT, $value, 'UTC');
+        return SiteTime::fromInput($value);
     }
 
     /**
@@ -854,7 +855,7 @@ class ContentNodeController extends Controller
 
     /**
      * A table row: the node's `uuid`, the service values (`slug`, derived `status`, boolean `is_active`, the dates as
-     * `Y-m-d H:i` in UTC and `null` for an empty `unpublished_at`, `author` as `{name}` or `null`, and `public_url`, the relative public address or `null`) plus the
+     * `Y-m-d H:i` in the site time zone and `null` for an empty `unpublished_at`, `author` as `{name}` or `null`, and `public_url`, the relative public address or `null`) plus the
      * display value of every visible field.
      *
      * @param  Collection<int, string>  $fieldKeys  Visible keys that are fields (not service columns).
@@ -883,10 +884,10 @@ class ContentNodeController extends Controller
             'public_url' => $publicUrl,
             'status' => $node->status(),
             'is_active' => (bool) $node->is_active,
-            'created_at' => $node->created_at?->format('Y-m-d H:i'),
-            'updated_at' => $node->updated_at?->format('Y-m-d H:i'),
-            'published_at' => $node->published_at->format('Y-m-d H:i'),
-            'unpublished_at' => $node->unpublished_at?->format('Y-m-d H:i'),
+            'created_at' => SiteTime::toSite($node->created_at)?->format('Y-m-d H:i'),
+            'updated_at' => SiteTime::toSite($node->updated_at)?->format('Y-m-d H:i'),
+            'published_at' => SiteTime::toSite($node->published_at)->format('Y-m-d H:i'),
+            'unpublished_at' => SiteTime::toSite($node->unpublished_at)?->format('Y-m-d H:i'),
             'views' => (int) $node->views,
             'author' => $this->authorProps($node),
         ];

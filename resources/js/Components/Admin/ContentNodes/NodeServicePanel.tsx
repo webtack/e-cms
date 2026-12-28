@@ -1,3 +1,5 @@
+import { usePage } from '@inertiajs/react';
+
 import { CopyableText } from '@/Components/Admin/CopyableText';
 import { UserAvatar } from '@/Components/Admin/UserAvatar';
 import { Badge } from '@/Components/ui/badge';
@@ -77,6 +79,7 @@ export function NodeStatusBadge({ status }: { status: NodeStatus }) {
  */
 export function NodeServicePanel({ data, setData, errors, meta, editing, slugPrefix = '' }: Props) {
     const { t } = useTranslation();
+    const { timezone } = usePage().props.site;
     const message = (key: string) =>
         errors[key] && (
             <p role="alert" className="text-sm text-destructive">
@@ -94,7 +97,7 @@ export function NodeServicePanel({ data, setData, errors, meta, editing, slugPre
 
             <div className="flex items-center justify-between gap-2">
                 <span className="text-sm">{t('Status')}</span>
-                <NodeStatusBadge status={nodeStatus(data.is_active, data.published_at, data.unpublished_at)} />
+                <NodeStatusBadge status={nodeStatus(data.is_active, data.published_at, data.unpublished_at, timezone)} />
             </div>
 
             <div className="space-y-2">

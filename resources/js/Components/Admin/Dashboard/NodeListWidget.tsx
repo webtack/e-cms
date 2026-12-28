@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 
 import { DashboardWidget } from '@/Components/Admin/Dashboard/DashboardWidget';
 import type { DashboardNode } from '@/Components/Admin/Dashboard/types';
@@ -24,6 +24,7 @@ type Props = {
  */
 export function NodeListWidget({ id, title, nodes, column, showAuthor = false }: Props) {
     const { t, locale } = useTranslation();
+    const { timezone } = usePage().props.site;
 
     return (
         <DashboardWidget id={id} title={title}>
@@ -44,7 +45,7 @@ export function NodeListWidget({ id, title, nodes, column, showAuthor = false }:
                             </span>
                         </div>
                         <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                            {column === 'views' ? node.views.toLocaleString(locale) : formatDateTime(node[column], locale)}
+                            {column === 'views' ? node.views.toLocaleString(locale) : formatDateTime(node[column], locale, timezone)}
                         </span>
                     </li>
                 ))}

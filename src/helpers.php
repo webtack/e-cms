@@ -1,8 +1,10 @@
 <?php
 
+use Carbon\CarbonImmutable;
 use Webtack\Ecms\Files\FileStorage;
 use Webtack\Ecms\Files\ImageStyles;
 use Webtack\Ecms\Files\Rules\FileValue;
+use Webtack\Ecms\Support\SiteTime;
 use Webtack\Ecms\Theme\ThemeManager;
 
 if (! function_exists('image_style')) {
@@ -72,5 +74,22 @@ if (! function_exists('theme_asset')) {
     function theme_asset(string $path): string
     {
         return app(ThemeManager::class)->assetUrl($path);
+    }
+}
+
+if (! function_exists('site_time')) {
+    /**
+     * A service date (`created_at`, `published_at`, ...) in the site time zone, for templates (see
+     * Webtack\Ecms\Support\SiteTime); `null` stays `null`, so an empty date never becomes "now".
+     * Do not use it on values of `date` and `datetime` fields: they are shown as typed.
+     *
+     * @example
+     *   site_time($node->published_at)->format('d.m.Y');
+     *   site_time($node->unpublished_at)?->format('d.m.Y H:i'); // null when there is no end date
+     *   site_time(now())->year;
+     */
+    function site_time(?DateTimeInterface $date): ?CarbonImmutable
+    {
+        return SiteTime::toSite($date);
     }
 }

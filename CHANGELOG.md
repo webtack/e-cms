@@ -4,6 +4,19 @@ All notable changes to `webtack/e-cms` are recorded here. The format follows [Ke
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-28
+
+### Added
+
+- The time zone of the site: `ecms.timezone` (environment `APP_TIMEZONE`). Service dates are stored in `app.timezone` and are shown and entered in the site time zone; `date` and `datetime` field values are not converted.
+- `Webtack\Ecms\Support\SiteTime`, the `site_time()` template helper and the shared Inertia prop `site.timezone`.
+
+### Changed
+
+- "Today" of the public archive is the current day of the site time zone.
+- The default theme writes the offset of the site time zone in the machine-readable attribute of a `datetime` value.
+- **Breaking** (only when `APP_TIMEZONE` is set): date strings without an offset given to `MenuItemWriter` are read in the site time zone, and the menu form hint names that zone instead of UTC.
+
 ## [0.1.0] - 2026-11-17
 
 First release: the CMS that ran as the code of a Laravel application, extracted into a package.

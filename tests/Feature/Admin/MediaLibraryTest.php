@@ -433,4 +433,14 @@ class MediaLibraryTest extends TestCase
 
         $this->assertDatabaseMissing('media', ['uuid' => $file->uuid]);
     }
+
+    public function test_upload_dates_are_in_the_site_zone(): void
+    {
+        config(['ecms.timezone' => 'Europe/Kyiv']);
+        $file = $this->file(['created_at' => '2026-12-28 23:30:00']);
+
+        $this->admin()->get('/admin/media')
+            ->assertInertia(fn (Assert $page) => $page->where('table.rows.0.created_at', '2026-12-29'));
+        $this->admin()->getJson("/admin/media/{$file->uuid}")->assertJsonFragment(['created_at' => '2026-12-29 01:30']);
+    }
 }

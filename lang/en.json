@@ -383,7 +383,7 @@
     "No parent item": "No parent item",
     "Show from": "Show from",
     "Show until": "Show until",
-    "Both dates are optional. Times are in UTC.": "Both dates are optional. Times are in UTC.",
+    "Both dates are optional. Time zone: :zone.": "Both dates are optional. Time zone: :zone.",
     "A path starting with /, #anchor, ?query, or an http, https, mailto or tel address. Leave empty for a heading without a link.": "A path starting with /, #anchor, ?query, or an http, https, mailto or tel address. Leave empty for a heading without a link.",
     "Class names separated by spaces: Latin letters, digits, hyphens and underscores.": "Class names separated by spaces: Latin letters, digits, hyphens and underscores.",
     "Items with the same parent are ordered by weight, the lowest first.": "Items with the same parent are ordered by weight, the lowest first.",

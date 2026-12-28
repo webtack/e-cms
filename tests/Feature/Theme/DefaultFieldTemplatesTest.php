@@ -296,4 +296,14 @@ class DefaultFieldTemplatesTest extends TestCase
 
         $this->assertSame('', $this->nodeRefHtml($from));
     }
+
+    public function test_a_datetime_value_gets_the_offset_of_the_site_zone_without_moving(): void
+    {
+        config(['ecms.timezone' => 'Europe/Kyiv']);
+
+        $html = $this->html('datetime');
+
+        $this->assertStringContainsString('datetime="2026-01-02T03:04:00+02:00"', $html);
+        $this->assertStringContainsString('>2026-01-02 03:04</time>', $html);
+    }
 }

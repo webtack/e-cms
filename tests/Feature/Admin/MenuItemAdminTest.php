@@ -551,4 +551,21 @@ class MenuItemAdminTest extends TestCase
 
         $this->assertTrue($item->fresh()->is_active);
     }
+
+    public function test_the_publication_window_is_entered_and_shown_in_the_site_zone(): void
+    {
+        config(['ecms.timezone' => 'Europe/Kyiv']);
+
+        $this->admin()->post($this->url(), [
+            'translations' => ['default' => ['title' => 'X']],
+            'published_at' => '2026-12-29T09:00', 'unpublished_at' => '2026-12-30T09:00',
+        ])->assertSessionHasNoErrors();
+
+        $item = MenuItem::query()->firstOrFail();
+        $this->assertSame('2026-12-29 07:00', $item->published_at->format('Y-m-d H:i'));
+
+        $this->admin()->get($this->url("/{$item->uuid}/edit"))->assertInertia(fn (Assert $page) => $page
+            ->where('item.published_at', '2026-12-29T09:00')
+            ->where('item.unpublished_at', '2026-12-30T09:00'));
+    }
 }

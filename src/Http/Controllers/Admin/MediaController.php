@@ -22,6 +22,7 @@ use Webtack\Ecms\Http\Controllers\Controller;
 use Webtack\Ecms\Models\AppLanguage;
 use Webtack\Ecms\Models\File;
 use Webtack\Ecms\Models\MediaRelation;
+use Webtack\Ecms\Support\SiteTime;
 use Webtack\Ecms\Support\Table\TablePage;
 use Webtack\Ecms\Support\Table\TableRequest;
 
@@ -136,7 +137,7 @@ class MediaController extends Controller
             'height' => $file->height,
             'url' => $this->storage->url($file),
             'uploader' => $file->uploader?->name,
-            'created_at' => $file->created_at?->format('Y-m-d H:i'),
+            'created_at' => SiteTime::toSite($file->created_at)?->format('Y-m-d H:i'),
             'usages' => $usages->map(fn (MediaRelation $usage, int $index) => $access[$index]['visible']
                 ? [
                     'owner_type' => $usage->owner_type,
@@ -267,7 +268,7 @@ class MediaController extends Controller
             'size' => $file->size,
             'uploader' => $file->uploader?->name,
             'uploader_avatar' => $file->uploader?->avatarUrl(),
-            'created_at' => $file->created_at?->format('Y-m-d'),
+            'created_at' => SiteTime::toSite($file->created_at)?->format('Y-m-d'),
             'uses' => $file->relations_count,
             // Decided by `MediaPolicy` (the `own` level covers only the user's uploads); the row hides Delete without it.
             'can_delete' => Gate::allows('delete', $file),

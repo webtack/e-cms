@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 
 import { FileUpload, type UploadedFile } from '@/Components/Admin/FileUpload/FileUpload';
@@ -30,7 +30,7 @@ export type MenuItemValues = {
     css_class: string | null;
     image: string | null;
     is_active: boolean;
-    /** `YYYY-MM-DDTHH:MM` (UTC) as a `datetime-local` input takes it. */
+    /** `YYYY-MM-DDTHH:MM` in the site time zone, as a `datetime-local` input takes it. */
     published_at: string | null;
     unpublished_at: string | null;
     /** Title in the base language. */
@@ -63,7 +63,7 @@ const NO_PARENT = '__none__';
 /**
  * Form of a menu item for the create and edit pages. In `create` and in the base mode of `edit` it edits the
  * shared attributes and the title and description in the base language (address, target, CSS class, image, parent,
- * weight, the active switch with the publication window in UTC). An empty address makes the item a group heading.
+ * weight, the active switch with the publication window in the site time zone). An empty address makes the item a group heading.
  * When the edit page has a language switcher, it is shown above the form. With `translation.lang` set the same form is the
  * translation mode: the title and description show that language and are the only editable fields; every other field and
  * the activity section keep their place, shown inert and dimmed with their base values, and "Save" sends only the two
@@ -75,6 +75,7 @@ const NO_PARENT = '__none__';
  */
 export function MenuItemForm({ mode, menuKey, parentOptions, item, imageFile = null, defaultWeight = 0, translation = null }: Props) {
     const { t } = useTranslation();
+    const { timezone } = usePage().props.site;
     const editing = mode === 'edit';
     const lang = editing ? (translation?.lang ?? null) : null;
     const translating = lang !== null;
@@ -321,7 +322,7 @@ export function MenuItemForm({ mode, menuKey, parentOptions, item, imageFile = n
                             aria-invalid={!!errors.unpublished_at}
                             onChange={(e) => setData('unpublished_at', e.target.value)}
                         />
-                        <p className="text-sm text-muted-foreground">{t('Both dates are optional. Times are in UTC.')}</p>
+                        <p className="text-sm text-muted-foreground">{t('Both dates are optional. Time zone: :zone.', { zone: timezone })}</p>
                         {error('unpublished_at')}
                     </div>
                 </FormSection>

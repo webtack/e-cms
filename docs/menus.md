@@ -60,7 +60,7 @@ One language is saved on its own by `MenuItemWriter::saveTranslation($item, $lan
 
 ## Visibility by schedule
 
-Fields: `is_active` (default `true`), `published_at` and `unpublished_at` (UTC, to the minute, both optional). The status is **computed, not stored**:
+Fields: `is_active` (default `true`), `published_at` and `unpublished_at` (stored in UTC, entered in the [time zone of the site](content-model.md#time-zone-of-the-site), to the minute, both optional). The status is **computed, not stored**:
 
 ```
 visible(item) = is_active
@@ -82,7 +82,7 @@ visible_in_tree(item) = visible(item) AND visible_in_tree(parent)
 
 All in `Webtack\Ecms\Menus`.
 
-- **`MenuItemWriter`** — `create(Menu, array)` / `update(MenuItem, array)`: the item, translations, and image in one transaction. Keys: `parent_uuid`, `weight`, `url`, `target`, `css_class`, `is_active`, `published_at`, `unpublished_at` (empty ones clear them; stored to the minute), `image` (empty clears it), `translations` (`lang => ['title', 'description']`; a non-base translation is deleted when both its title and description are empty). Only the passed keys are applied. The `default` title is required on creation and cannot be empty on change. Disabling (`is_active = false`) does not touch the dates.
+- **`MenuItemWriter`** — `create(Menu, array)` / `update(MenuItem, array)`: the item, translations, and image in one transaction. Keys: `parent_uuid`, `weight`, `url`, `target`, `css_class`, `is_active`, `published_at`, `unpublished_at` (empty ones clear them; stored to the minute), `image` (empty clears it), `translations` (`lang => ['title', 'description']`; a non-base translation is deleted when both its title and description are empty). Only the passed keys are applied. The `default` title is required on creation and cannot be empty on change. Disabling (`is_active = false`) does not touch the dates. A date string without an offset is read in the site time zone, a string with one keeps its moment.
 - **`MenuTree`** — reads the tree with two queries (the menu items, then the translations of the language; plus the menu query) and traverses in memory, so the number of queries does not depend on the depth.
   - `tree(string $menuKey, ?string $lang = 'default', ?CarbonInterface $now = null, bool $fallback = false)` — the nested tree of **visible** items only for the site; an invisible item cuts off the whole branch. A node: `uuid`, `title`, `description` (in the language; with `$fallback` a blank one is the `default` text), `url`, `target`, `css_class`, `image`, `is_external`, `children`. An unknown key — `ModelNotFoundException`; an unsuitable language — `ValidationException` (the reading rules from [content-languages.md](content-languages.md)).
   - `adminTree(Menu, string $lang = 'default', ?CarbonInterface $now = null)` — all items in traversal order (roots by weight, under each its children) with `status`, `depth`, and `children_count` for the admin table; the status is its own, ancestors are not taken into account.

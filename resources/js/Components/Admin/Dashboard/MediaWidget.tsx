@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 
 import { DashboardWidget } from '@/Components/Admin/Dashboard/DashboardWidget';
 import type { MediaSummary } from '@/Components/Admin/Dashboard/types';
@@ -14,6 +14,7 @@ import { formatDateTime, formatSize } from '@/lib/format';
  */
 export function MediaWidget({ media }: { media: MediaSummary }) {
     const { t, locale } = useTranslation();
+    const { timezone } = usePage().props.site;
 
     return (
         <DashboardWidget id="media" title={t('Media Library')}>
@@ -35,7 +36,7 @@ export function MediaWidget({ media }: { media: MediaSummary }) {
                                 {file.name}
                             </Link>
                             <span className="shrink-0 text-xs text-muted-foreground">
-                                {formatSize(file.size)} · {formatDateTime(file.created_at, locale)}
+                                {formatSize(file.size)} · {formatDateTime(file.created_at, locale, timezone)}
                             </span>
                         </li>
                     ))}

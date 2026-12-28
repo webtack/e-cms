@@ -74,8 +74,11 @@ export type SharedProps = {
     auth: { user: AuthUser | null };
     locale: LocaleProps;
     navigation: NavigationProps | null;
-    /** Site name from the site settings in the current language, or the application name; available to guests too. */
-    site: { name: string };
+    /**
+     * Site name from the site settings in the current language, or the application name, and the site time zone
+     * (IANA name) in which service dates are shown and entered; available to guests too.
+     */
+    site: { name: string; timezone: string };
     /** Rich text settings from `config/content.php`: where an iframe may point (host with an optional path prefix). */
     richtext: { iframeHosts: string[] };
     /** `id` is unique per response that carries a message (`null` when there is none); it triggers the toast. */

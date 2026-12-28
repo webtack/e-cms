@@ -12,6 +12,7 @@ use Webtack\Ecms\Content\NodeQueryParams;
 use Webtack\Ecms\Models\ContentField;
 use Webtack\Ecms\Models\ContentNode;
 use Webtack\Ecms\Models\ContentType;
+use Webtack\Ecms\Support\SiteTime;
 use Webtack\Ecms\Tests\Feature\Content\Concerns\BuildsArticleType;
 use Webtack\Ecms\Tests\TestCase;
 
@@ -945,6 +946,20 @@ class ContentNodeQueryTest extends TestCase
 
         foreach (['body', 'price', 'missing', 'published_at'] as $field) {
             $this->assertInvalid(new NodeQueryParams(period: ['field' => $field, 'part' => 'current', 'since' => $since]), 'period.field');
+        }
+    }
+
+    public function test_period_boundary_of_the_site_zone_converts_service_dates_but_not_field_values(): void
+    {
+        config(['ecms.timezone' => 'Europe/Kyiv']);
+        $this->travelTo('2026-12-28 23:00:00');
+        $this->node(['title' => 'Ended', 'released' => '2026-12-28'])->update(['published_at' => '2026-12-01 00:00:00', 'unpublished_at' => '2026-12-28 21:00:00']);
+        $this->node(['title' => 'Ending', 'released' => '2026-12-29'])->update(['published_at' => '2026-12-01 00:00:00', 'unpublished_at' => '2026-12-28 23:00:00']);
+        $today = ['since' => SiteTime::today()];
+
+        foreach (['released', 'unpublished_at'] as $field) {
+            $this->assertSame(['Ending'], $this->periodTitles($field, 'current', ['period' => ['field' => $field, 'part' => 'current', ...$today]]));
+            $this->assertSame(['Ended'], $this->periodTitles($field, 'past', ['period' => ['field' => $field, 'part' => 'past', ...$today]]));
         }
     }
 }

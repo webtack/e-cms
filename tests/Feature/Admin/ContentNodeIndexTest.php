@@ -795,4 +795,19 @@ class ContentNodeIndexTest extends TestCase
                 ->assertInertia(fn (Assert $page) => $page->where('table.rows.0.public_url', $url));
         }
     }
+
+    public function test_the_date_columns_are_in_the_site_zone(): void
+    {
+        config(['ecms.timezone' => 'Europe/Kyiv']);
+        $this->travelTo('2026-12-28 23:30:00');
+        $news = $this->type(settings: ['list' => ['visible' => ['created_at', 'updated_at', 'published_at', 'unpublished_at']]]);
+        $this->node($news, ['title' => 'Late'], 'late')->update(['unpublished_at' => '2026-12-30 07:00:00']);
+
+        $this->admin()->get('/admin/content-types/news/nodes')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('table.rows.0.created_at', '2026-12-29 01:30')
+                ->where('table.rows.0.updated_at', '2026-12-29 01:30')
+                ->where('table.rows.0.published_at', '2026-12-29 01:30')
+                ->where('table.rows.0.unpublished_at', '2026-12-30 09:00'));
+    }
 }

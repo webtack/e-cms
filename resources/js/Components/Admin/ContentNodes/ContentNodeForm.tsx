@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import { Eye, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 
@@ -79,6 +79,7 @@ type Props = {
  */
 export function ContentNodeForm({ mode, section, typeKey, fields, node, values, files = {}, labels = {}, slugPrefix = '', publicUrl = null, translation = null }: Props) {
     const { t } = useTranslation();
+    const { timezone } = usePage().props.site;
     const editing = mode === 'edit';
     const lang = editing ? (translation?.lang ?? null) : null;
     const translating = lang !== null;
@@ -97,7 +98,7 @@ export function ContentNodeForm({ mode, section, typeKey, fields, node, values, 
     }>({
         slug: node.slug.startsWith(slugPrefix) ? node.slug.slice(slugPrefix.length) : node.slug,
         is_active: node.is_active,
-        published_at: node.published_at || formatNow(),
+        published_at: node.published_at || formatNow(timezone),
         unpublished_at: node.unpublished_at ?? '',
         values: Object.fromEntries(fields.map((field) => [field.key, initialValue(field, values?.[field.key])])),
         file_meta: initialFileMeta(files),
@@ -230,7 +231,7 @@ export function ContentNodeForm({ mode, section, typeKey, fields, node, values, 
         }
     }, [hasSeoError, errors]);
 
-    const status = nodeStatus(data.is_active, data.published_at, data.unpublished_at);
+    const status = nodeStatus(data.is_active, data.published_at, data.unpublished_at, timezone);
     const panel = (
         <Accordion type="single" collapsible value={openSection} onValueChange={setOpenSection} className="rounded-md border p-3 bg-card">
             <AccordionItem value="details">

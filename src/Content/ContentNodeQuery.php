@@ -2,6 +2,7 @@
 
 namespace Webtack\Ecms\Content;
 
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Database\Query\Builder as BuilderContract;
 use Illuminate\Database\Eloquent\Builder;
@@ -182,7 +183,9 @@ class ContentNodeQuery
         $since = $period['since'];
 
         if (in_array($key, ['created_at', 'unpublished_at'], true)) {
-            $moment = $since->format('Y-m-d H:i:s');
+            // The columns hold `app.timezone`, so the boundary moment is converted; a field value below keeps its
+            // clock reading, because it is a calendar value.
+            $moment = CarbonImmutable::instance($since)->setTimezone((string) config('app.timezone'))->format('Y-m-d H:i:s');
             $column = "content_nodes.{$key}";
 
             if ($key === 'created_at') {

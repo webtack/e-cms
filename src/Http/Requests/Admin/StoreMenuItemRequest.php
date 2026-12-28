@@ -4,12 +4,12 @@ namespace Webtack\Ecms\Http\Requests\Admin;
 
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use Webtack\Ecms\Menus\MenuUrl;
 use Webtack\Ecms\Models\Menu;
 use Webtack\Ecms\Models\MenuItem;
+use Webtack\Ecms\Support\SiteTime;
 
 /**
  * Validates the create form of an item of the menu from the `menu` route parameter.
@@ -79,7 +79,8 @@ class StoreMenuItemRequest extends FormRequest
     }
 
     /**
-     * When both dates are given the unpublish date must be later than the publish date.
+     * When both dates are given the unpublish date must be later than the publish date. Dates without an offset
+     * are site time.
      */
     public static function scheduleCheck(Validator $validator): void
     {
@@ -89,8 +90,8 @@ class StoreMenuItemRequest extends FormRequest
             return;
         }
 
-        $start = Carbon::parse($data['published_at'])->startOfMinute();
-        $end = Carbon::parse($data['unpublished_at'])->startOfMinute();
+        $start = SiteTime::fromInput($data['published_at'])->startOfMinute();
+        $end = SiteTime::fromInput($data['unpublished_at'])->startOfMinute();
 
         if ($end->lessThanOrEqualTo($start)) {
             $validator->errors()->add('unpublished_at', __('The unpublish date must be later than the publish date.'));

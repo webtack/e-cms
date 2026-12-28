@@ -2,7 +2,7 @@
 
 `webtack/e-cms` is a multilingual content management system for Laravel. It adds an admin panel (Inertia, React, Tailwind), a flexible content model, a media library, menus, taxonomy, role-based access and a theme system for the public site, to an existing Laravel application. The admin ships compiled, so the host needs **no Node and no build** to use it.
 
-![](/docs/dashboard.jpg)
+![](docs/dashboard.jpg)
 
 ## Features
 

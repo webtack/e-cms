@@ -808,4 +808,39 @@ class ContentNodeWriteTest extends TestCase
             $this->assertFalse($own->fresh()->is_active);
         }
     }
+
+    public function test_publication_dates_are_shown_and_entered_in_the_site_zone(): void
+    {
+        config(['ecms.timezone' => 'Europe/Kyiv']);
+        $this->travelTo('2026-12-28 12:00:00');
+        $this->type();
+
+        $this->admin()->get($this->url('create'))
+            ->assertInertia(fn (Assert $page) => $page->where('node.published_at', '2026-12-28T14:00'));
+
+        $this->admin()->post($this->url(), [
+            'slug' => 'local', 'published_at' => '2026-12-29T09:00', 'unpublished_at' => '2026-12-30T09:00', 'values' => ['title' => 'Local'],
+        ])->assertSessionHasNoErrors();
+
+        $node = ContentNode::where('slug', 'local')->firstOrFail();
+        $this->assertSame('2026-12-29 07:00', $node->published_at->format('Y-m-d H:i'));
+        $this->assertSame('2026-12-30 07:00', $node->unpublished_at->format('Y-m-d H:i'));
+
+        $this->admin()->get($this->url($node, '/edit'))->assertInertia(fn (Assert $page) => $page
+            ->where('node.published_at', '2026-12-29T09:00')
+            ->where('node.unpublished_at', '2026-12-30T09:00')
+            ->where('node.updated_at', '2026-12-28T14:00'));
+
+        // Saving what the form showed keeps the stored moments.
+        $this->admin()->put($this->url($node), [
+            'slug' => 'local', 'published_at' => '2026-12-29T09:00', 'unpublished_at' => '2026-12-30T09:00', 'values' => ['title' => 'Local'],
+        ])->assertSessionHasNoErrors();
+        $node->refresh();
+        $this->assertSame('2026-12-29 07:00', $node->published_at->format('Y-m-d H:i'));
+        $this->assertSame('2026-12-30 07:00', $node->unpublished_at->format('Y-m-d H:i'));
+
+        // An end date that has passed in the site zone is rejected when the publication date is empty ("now").
+        $this->admin()->post($this->url(), ['slug' => 'past', 'unpublished_at' => '2026-12-28T13:00', 'values' => ['title' => 'x']])
+            ->assertSessionHasErrors('unpublished_at');
+    }
 }

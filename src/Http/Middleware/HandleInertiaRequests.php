@@ -10,6 +10,7 @@ use Webtack\Ecms\Navigation\SidebarNavigation;
 use Webtack\Ecms\Settings\SiteSettings;
 use Webtack\Ecms\Support\AdminAssets;
 use Webtack\Ecms\Support\InterfaceTranslations;
+use Webtack\Ecms\Support\SiteTime;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -42,7 +43,8 @@ class HandleInertiaRequests extends Middleware
      * {@see InterfaceTranslations}), which the client-side `t()` helper reads (see docs/admin-i18n.md).
      *
      * The `site.name` prop is the site name from the site settings in the current language (fallback:
-     * `config('app.name')`); it is shown in the sidebar header and on the login page.
+     * `config('app.name')`); it is shown in the sidebar header and on the login page. `site.timezone` is the site time
+     * zone ({@see SiteTime::zone()}).
      *
      * @return array<string, mixed>
      */
@@ -78,6 +80,8 @@ class HandleInertiaRequests extends Middleware
             // Lazy and independent of the user, so the guest login page can show it too.
             'site' => [
                 'name' => fn () => app(SiteSettings::class)->name() ?? config('app.name'),
+                // The site time zone: the client shows and compares service dates in it, not in the browser's zone.
+                'timezone' => fn () => SiteTime::zone(),
             ],
             'richtext' => [
                 'iframeHosts' => config('content.richtext.iframe_hosts', []),

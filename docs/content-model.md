@@ -70,7 +70,7 @@ The `content_nodes` columns that do not depend on the language and are not type 
 
 | Column | Type | Rules |
 | --- | --- | --- |
-| `published_at` | `datetime`, NOT NULL | The moment from which the node can be visible. UTC, no time zone conversion; the form works to the minute (`Y-m-d\TH:i`). An empty date on creation gives `now()`. |
+| `published_at` | `datetime`, NOT NULL | The moment from which the node can be visible. Stored in `app.timezone` (UTC), shown and entered in the [time zone of the site](#time-zone-of-the-site); the form works to the minute (`Y-m-d\TH:i`). An empty date on creation gives `now()`. |
 | `unpublished_at` | `datetime`, nullable | An optional moment from which the node is hidden again (exclusive: at this moment the node is already hidden). The same format as `published_at`; must be **later** than `published_at` (the model throws `ValidationException` under the key `unpublished_at`; the form shows the error next to the field). `NULL` means no end of display. Disabling **does not change** the date. |
 | `is_active` | `boolean`, NOT NULL, default `true` | Whether the node is allowed to be shown on the site. Disabling **does not change** `published_at`. |
 | `user_id` | FK to `users`, NOT NULL, `restrictOnDelete` | The author. Set by the server on creation: `ContentNodeCreator::create()` takes an explicit `authorId` or `auth()->id()`; without an author it throws `LogicException`. Not mass-assignable (`#[Fillable]` does not include it), does not come from the request, and does not change. A user who is the author of nodes cannot be deleted. The `own` level of a role works with it ([access control by roles](access-control.md)). |
@@ -85,6 +85,31 @@ A node is **visible** (for the frontend) when `is_active = true`, `published_at 
 **Setting and increasing `views`.** `ContentNodeCreator::create()` starts a node at `views = 1` by default (the creation counts as the first view; the admin forms and any code that omits the argument get `1`). The code that creates a node may set another initial value with the named argument `ContentNodeCreator::create(..., views: 1250)` (for example, an import that carries a counter over from another site); it is assigned on the model next to `user_id`, not through mass assignment, and the model validates it. `ContentNode::incrementViews(int $by = 1)` increases the counter atomically with a single `UPDATE ... SET views = views + n` on the base query builder, so `updated_at` and model events are not touched (a view must not look like an edit) and the in-memory attribute is synced; a negative `$by` throws `InvalidArgumentException`. Views are recorded by the public site ([public-site.md](public-site.md#view-counter)) and shown and sorted in the admin table and lists ([content-querying.md](content-querying.md#sorting-by-service-attributes)).
 
 **Migration** `2026_11_06_100000_add_views_to_content_nodes_table` adds the column `views` after `unpublished_at` with the default `0` (existing nodes get `0`, no backfill); the rollback drops the column together with the counters. A second migration, `2026_11_06_200000_add_views_index_to_content_nodes_table`, adds the index `content_nodes_views_index` for the sort by `views`; it is rolled back first.
+
+## Time zone of the site
+
+The database keeps `app.timezone` (UTC). `ecms.timezone` (`APP_TIMEZONE`, [configuration.md](configuration.md#ecmsphp)) is the zone people work in; unset means `app.timezone`, so nothing changes. There are two kinds of dates:
+
+| Dates | Examples | Conversion |
+| --- | --- | --- |
+| Service dates (moments) | `created_at`, `updated_at`, `published_at`, `unpublished_at` of nodes, menu items and files | Shown and entered in the site time zone on every admin page: the node and menu item forms, the node table, the media library and the dashboard. The browser's zone plays no part. |
+| Values of `date` and `datetime` fields (calendar values) | the date of an event, "18:30" | Never converted: stored, shown and given to templates exactly as typed. |
+
+"Now" (visibility by schedule) is a moment and does not depend on the zone. "Today" (the [archive boundary](public-site.md#archive-period-of-a-list)) is the calendar day of the site time zone.
+
+The only place that knows the zone is `Webtack\Ecms\Support\SiteTime`:
+
+| Method | Use |
+| --- | --- |
+| `zone()` | the name of the zone |
+| `toSite($date)` | a copy of a moment in the site zone, for showing; `null` stays `null`. Templates have the shortcut `site_time()` ([theme-templates.md](theme-templates.md#dates-and-the-time-zone)) |
+| `fromInput($value)` | a typed date (a string without an offset is site time) as a moment in `app.timezone`, ready to save |
+| `now()`, `today()` | the current moment and the start of the current day of the site |
+| `wall($value)` | a field value labelled with the site offset, without moving the time (machine-readable output) |
+
+The models do not convert: Eloquent stores the clock reading of a `Carbon` of another zone as it is, so never assign a result of `toSite()` to a model. A new place that shows or reads a service date uses these methods.
+
+In the hour repeated at the end of summer time a local time is ambiguous, so saving such a date again may move it by one hour.
 
 ## System fields
 

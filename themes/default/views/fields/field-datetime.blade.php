@@ -13,13 +13,14 @@
     $node       Webtack\Ecms\Models\ContentNode   the record the field belongs to
     $type       Webtack\Ecms\Models\ContentType   its type
 
-    Each element of $items: Carbon\CarbonImmutable.
+    Each element of $items: Carbon\CarbonImmutable, the time as typed. It is not converted; `SiteTime::wall()` only gives
+    the machine-readable attribute the offset of the site time zone.
 --}}
 <div class="field field-datetime field--{{ $key }} mt-4">
     @unless ($field->hide_label)
         <div class="field__label text-sm font-medium text-muted">{{ $field->name }}</div>
     @endunless
     @foreach ($items as $item)
-        <div class="field__item mt-1 text-ink"><time datetime="{{ $item->toIso8601String() }}">{{ $item->format('Y-m-d H:i') }}</time></div>
+        <div class="field__item mt-1 text-ink"><time datetime="{{ \Webtack\Ecms\Support\SiteTime::wall($item)->toIso8601String() }}">{{ $item->format('Y-m-d H:i') }}</time></div>
     @endforeach
 </div>

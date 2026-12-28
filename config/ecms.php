@@ -29,4 +29,9 @@ return [
         'uk' => 'Українська',
     ],
 
+    // The time zone of the site, for example `Europe/Kyiv`: service dates (`created_at`, `published_at`, ...) are
+    // shown and entered in it, and "today" of the public archive is its calendar day. Empty means `app.timezone`.
+    // The stored values stay in `app.timezone`.
+    'timezone' => env('APP_TIMEZONE'),
+
 ];

@@ -2,7 +2,7 @@
 
 namespace Webtack\Ecms\Menus;
 
-use Illuminate\Support\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -13,6 +13,7 @@ use Webtack\Ecms\Models\ContentField;
 use Webtack\Ecms\Models\Menu;
 use Webtack\Ecms\Models\MenuItem;
 use Webtack\Ecms\Models\MenuItemTranslation;
+use Webtack\Ecms\Support\SiteTime;
 
 /**
  * Creates and updates a menu item together with its translations and image in one transaction.
@@ -96,10 +97,11 @@ class MenuItemWriter
     }
 
     /**
-     * The date attributes present in the input as minute-precision UTC values (blank → null).
+     * The date attributes present in the input as minute-precision values in `app.timezone` (blank → null).
+     * A string without an offset is site time, a string with one keeps its moment ({@see SiteTime::fromInput()}).
      *
      * @param  array<string, mixed>  $data
-     * @return array<string, Carbon|null>
+     * @return array<string, CarbonImmutable|null>
      *
      * @throws ValidationException
      */
@@ -122,7 +124,7 @@ class MenuItemWriter
 
             Validator::make([$key => $value], [$key => ['date']])->validate();
 
-            $dates[$key] = Carbon::parse($value)->utc()->startOfMinute();
+            $dates[$key] = SiteTime::fromInput($value)->startOfMinute();
         }
 
         return $dates;
