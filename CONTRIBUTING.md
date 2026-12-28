@@ -6,7 +6,7 @@ How to work on the `webtack/e-cms` package. The code is PHP (the `Webtack\Ecms` 
 
 ### In a clone of the package alone
 
-The package has its own suite on Orchestra Testbench and in-memory SQLite, so it needs PHP 8.3 or newer (with `gd` or `imagick`) and Composer, and nothing else:
+The package has its own suite on Orchestra Testbench and in-memory SQLite, so it needs PHP 8.4.1 or newer (with `gd` or `imagick`) and Composer, and nothing else:
 
 ```bash
 composer install
@@ -75,7 +75,7 @@ The slash commands `/opsx:propose`, `/opsx:apply`, `/opsx:archive`, `/opsx:sync`
 
 - Conventional Commits, matching the history (`feat(files): …`, `fix(theme): …`, `docs(openspec): …`, `build(dist): …`).
 - Commit only what you were asked to; no attribution or "Generated with" lines in commit messages or pull request descriptions.
-- The PHPUnit suite, `pint --test` and `check:dist` pass in CI on PHP 8.3 and 8.4.
+- The PHPUnit suite, `pint --test` and `check:dist` pass in CI on PHP 8.4.
 
 ## Releasing
 

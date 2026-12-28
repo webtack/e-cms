@@ -95,7 +95,7 @@ The legacy import is not part of the package and has no tests here.
 
 `.github/workflows/tests.yml` runs on every push and pull request:
 
-- `php` job, PHP 8.3 and 8.4 (`composer update --prefer-stable`): `vendor/bin/phpunit` and `vendor/bin/pint --test`;
+- `php` job, PHP 8.4 (`composer update --prefer-stable`): `vendor/bin/phpunit` and `vendor/bin/pint --test`;
 - `dist` job, Node 22: `npm ci` and `npm run check:dist`, which fails when the sources changed and the committed `dist/build` was not rebuilt ([package-frontend.md](package-frontend.md)).
 
 `composer.lock` is not committed (the package is a library), so CI resolves the newest dependencies each time.

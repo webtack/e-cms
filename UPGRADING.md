@@ -36,6 +36,10 @@ Before the package existed the CMS lived in the application itself (`App\…`, i
 
 ## Per version
 
+### Unreleased: PHP 8.4.1
+
+The package requires PHP 8.4.1 or newer. It could not be installed on 8.3 before either, so a working installation needs no change.
+
 ### 0.1.1: the time zone of the site
 
 Nothing to do when `APP_TIMEZONE` stays unset. To show and enter dates in a local time zone:

@@ -4,6 +4,10 @@ All notable changes to `webtack/e-cms` are recorded here. The format follows [Ke
 
 ## [Unreleased]
 
+### Changed
+
+- The minimum PHP version is 8.4.1 (was declared as 8.3, on which the package could not be installed because `symfony/html-sanitizer` 8.1 requires 8.4.1).
+
 ## [0.1.1] - 2026-12-28
 
 ### Added

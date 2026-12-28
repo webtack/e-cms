@@ -15,7 +15,7 @@
 
 ## Requirements
 
-- PHP 8.3 or newer and Laravel 13.17 or newer
+- PHP 8.4.1 or newer and Laravel 13.17 or newer
 - A database supported by Laravel
 - The `imagick` or `gd` PHP extension
 - A `users` table with an auto-incrementing integer key

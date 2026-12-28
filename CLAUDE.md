@@ -6,7 +6,7 @@
 
 There are two ways; use whichever the environment has.
 
-- **A clone of the package alone** (PHP 8.3+ and Composer available): run `composer install`, then `vendor/bin/phpunit`, `vendor/bin/pint` and `composer test` from the package root.
+- **A clone of the package alone** (PHP 8.4.1+ and Composer available): run `composer install`, then `vendor/bin/phpunit`, `vendor/bin/pint` and `composer test` from the package root.
 - **The demo application's container** (the package is mounted at `/var/www/e-cms-package`, the service is `app`): run every PHP command non-interactively with the working directory set, for example `docker compose exec -w /var/www/e-cms-package app vendor/bin/phpunit --filter=<Name>`, `docker compose exec -w /var/www/e-cms-package app vendor/bin/pint --dirty --format agent`, `docker compose exec -w /var/www/e-cms-package app composer ...`. Run these from the demo repository, where `docker-compose.yml` lives. There is no PHP on the host.
 
 Node and npm always run on the host, in the package directory.

@@ -6,7 +6,7 @@ How to add `webtack/e-cms` to a Laravel application, what the installer does, ho
 
 | Requirement | Detail |
 |-------------|--------|
-| PHP | 8.3 or newer |
+| PHP | 8.4.1 or newer |
 | Laravel | 13.17 or newer (the package requires `laravel/framework: ^13.17`) |
 | Database | A database supported by Laravel; the migrations use plain schema builder calls. The package suite runs on SQLite, the demo application on MySQL. |
 | PHP extension for images | `imagick` (the default, `FILES_IMAGE_DRIVER=imagick`) or `gd` (`FILES_IMAGE_DRIVER=gd`) for uploads, thumbnails and image styles. |
